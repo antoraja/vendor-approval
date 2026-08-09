@@ -30,18 +30,32 @@ mta.yaml, xs-security.json       Cloud Foundry / BTP deployment descriptors
 
 ## Run it locally (mock mode, no Ariba access needed)
 
+All the mock data lives in `test/mocks/*.json` — not `db/data/`, because
+`PendingApprovals` is `@cds.persistence.skip` (see `db/schema.cds`): it's
+never a real database table, every row is fetched live from
+`AribaApprovalClient`/`AribaSupplierClient`, which return fixtures from
+`test/mocks/` whenever `MOCK_MODE` isn't explicitly set to `false`. That's
+why there's no `db/data` folder to look for.
+
 ```bash
 npm install
-npm run watch
+npm start
 ```
 
-`cds watch` runs the CAP service on `localhost:4004` and, thanks to the
-`cds-plugin-ui5` dev dependency, also serves the Fiori app straight from
-`app/vendor-approval/webapp` with no separate build step. Open:
+`npm start` runs `cds-serve`, which boots the CAP service on `localhost:4004`
+without trying to provision a local database (this project has none —
+`"db": false` in `package.json`). Thanks to the `cds-plugin-ui5` dev
+dependency, it also serves the Fiori app automatically. Open:
 
 ```
-http://localhost:4004/vendor-approval/webapp/index.html
+http://localhost:4004/vendor-approval-ui/index.html
 ```
+
+(`npm run watch`, i.e. `cds watch`, works too and adds live-reload, but on
+some setups it also tries to spin up a throwaway in-memory SQLite for
+convenience even though this project doesn't need one — if that fails
+because `sqlite3`'s native binding won't build on your machine, either
+`npm start` instead or run `CDS_REQUIRES_DB=false npx cds watch`.)
 
 You'll see the pending approvals from the fixtures — four Saudi vendors and
 one German one, where only the Saudi ones should appear in the list (the
@@ -54,7 +68,10 @@ Document AI comparison:
 - **Hijaz Logistics & Freight Est.** — multiple mismatches (CR number, IBAN)
 
 Approve, Deny, or Request more info from the detail panel; each requires a
-comment, same as the External Approval API does.
+comment, same as the External Approval API does. Once submitted, the vendor
+drops off the pending list for the rest of this server run (tracked
+in-memory, since the mock fixtures themselves are static files and won't
+reflect the decision on their own).
 
 You can also drive the service directly:
 

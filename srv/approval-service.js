@@ -25,13 +25,25 @@ module.exports = cds.service.impl(async function () {
   // replace this with a shared cache (e.g. Redis) keyed by approvableId.
   const contextCache = new Map();
 
+  // In MOCK_MODE (and, realistically, briefly even against the real Ariba
+  // API right after an action) `getPendingApprovables` doesn't reflect a
+  // just-submitted decision yet, since it's a static fixture / not
+  // synchronously consistent. Tracking decided ids here keeps the list this
+  // process serves accurate without needing that round trip — same
+  // single-instance caveat as contextCache above.
+  const decidedIds = new Set();
+
   async function loadSaudiApprovals() {
     const approvables = await approvalClient.getPendingApprovables({ entityTypes: SLP_ENTITY_TYPES });
 
-    const enriched = await Promise.all(approvables.map(async (item) => {
-      const supplier = await supplierClient.getSupplierBySmVendorId(item.smVendorId);
-      return { item, supplier };
-    }));
+    const enriched = await Promise.all(
+      approvables
+        .filter(item => !decidedIds.has(item.id))
+        .map(async (item) => {
+          const supplier = await supplierClient.getSupplierBySmVendorId(item.smVendorId);
+          return { item, supplier };
+        })
+    );
 
     return enriched.filter(({ supplier }) => supplier?.country === SAUDI_COUNTRY_CODE);
   }
@@ -122,6 +134,7 @@ module.exports = cds.service.impl(async function () {
 
     const ctx = await resolveContext(approvableId);
     await approvalClient.postAction(ctx.entityType, ctx.entityId, decision, comment);
+    decidedIds.add(approvableId); // stop showing it as pending, even if the source list hasn't caught up yet
     contextCache.delete(approvableId); // it's no longer pending once actioned
     return `${decision} submitted for approvable ${approvableId}`;
   });
