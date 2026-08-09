@@ -1,0 +1,31 @@
+{
+  "xsappname": "saudi-vendor-approval",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Review",
+      "description": "View pending Saudi vendor approvals and document comparisons"
+    },
+    {
+      "name": "$XSAPPNAME.Decide",
+      "description": "Approve, deny, or request more info on a vendor approval"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Approver",
+      "description": "Can review and decide on Saudi vendor approvals",
+      "scope-references": [
+        "$XSAPPNAME.Review",
+        "$XSAPPNAME.Decide"
+      ]
+    },
+    {
+      "name": "Viewer",
+      "description": "Can view comparisons but not decide",
+      "scope-references": [
+        "$XSAPPNAME.Review"
+      ]
+    }
+  ]
+}

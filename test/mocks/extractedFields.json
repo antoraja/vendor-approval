@@ -1,0 +1,21 @@
+{
+  "ATT-CR-88231": [
+    { "fieldKey": "companyName", "label": "Company name", "value": "Al Rashid Industrial Supplies LLC", "confidence": 97 },
+    { "fieldKey": "crNumber", "label": "Commercial registration number", "value": "1010456789", "confidence": 98 },
+    { "fieldKey": "crExpiryDate", "label": "CR expiry date", "value": "2026-11-30", "confidence": 95 }
+  ],
+  "ATT-VAT-88231": [
+    { "fieldKey": "vatNumber", "label": "VAT registration number", "value": "300123456700003", "confidence": 99 }
+  ],
+  "ATT-IBAN-88231": [
+    { "fieldKey": "iban", "label": "IBAN", "value": "SA0380000000608010167519", "confidence": 96 }
+  ],
+  "ATT-CR-77410": [
+    { "fieldKey": "companyName", "label": "Company name", "value": "Najd Engineering & Contracting Co.", "confidence": 96 },
+    { "fieldKey": "crNumber", "label": "Commercial registration number", "value": "1010778820", "confidence": 97 },
+    { "fieldKey": "crExpiryDate", "label": "CR expiry date", "value": "2026-12-01", "confidence": 94 }
+  ],
+  "ATT-ISO-77410": [
+    { "fieldKey": "isoCertNumber", "label": "ISO 9001 certificate number", "value": "SA-ISO-88213X", "confidence": 88 }
+  ]
+}

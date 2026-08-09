@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Saudi vendor approval — test UI</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, Segoe UI, Arial, sans-serif; margin: 0; background: #f5f4f0; color: #2c2c2a; }
+  header { background: #26215c; color: #eeedfe; padding: 20px 28px; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 500; }
+  header p { margin: 4px 0 0; font-size: 13px; color: #cecbf6; }
+  main { display: grid; grid-template-columns: 320px 1fr; gap: 0; min-height: calc(100vh - 68px); }
+  #list { border-right: 1px solid #d3d1c7; background: #fff; overflow-y: auto; }
+  .vendor-row { padding: 14px 20px; border-bottom: 1px solid #eee; cursor: pointer; }
+  .vendor-row:hover { background: #f1eefe; }
+  .vendor-row.active { background: #e6e2fb; }
+  .vendor-row .name { font-weight: 500; font-size: 14px; }
+  .vendor-row .meta { font-size: 12px; color: #77766f; margin-top: 2px; }
+  #detail { padding: 28px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; background: #fff; }
+  th, td { text-align: left; padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #eee; }
+  th { color: #77766f; font-weight: 500; font-size: 12px; text-transform: uppercase; }
+  .match-yes { color: #085041; }
+  .match-no { color: #712b13; font-weight: 500; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+  .badge-ok { background: #e1f5ee; color: #085041; }
+  .badge-warn { background: #faece7; color: #712b13; }
+  .actions { margin-top: 20px; display: flex; gap: 10px; }
+  button { border: none; padding: 9px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .btn-approve { background: #639922; color: #fff; }
+  .btn-deny { background: #a32d2d; color: #fff; }
+  .btn-info { background: #854f0b; color: #fff; }
+  .empty { color: #77766f; padding: 40px; text-align: center; }
+  .loading { padding: 40px; text-align: center; color: #77766f; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pending Saudi vendor approvals</h1>
+  <p>SLP registration &amp; qualification tasks — questionnaire vs. document extraction</p>
+</header>
+<main>
+  <div id="list"><div class="loading">Loading…</div></div>
+  <div id="detail"><div class="empty">Select a vendor on the left to compare their questionnaire against their uploaded documents.</div></div>
+</main>
+
+<script>
+// Point this at your running CAP service — defaults to local `cds watch`.
+const SERVICE_URL = 'http://localhost:4004/approval';
+
+let vendors = [];
+let selected = null;
+
+async function loadVendors() {
+  const res = await fetch(`${SERVICE_URL}/PendingApprovals`);
+  const json = await res.json();
+  vendors = json.value || [];
+  renderList();
+}
+
+function renderList() {
+  const list = document.getElementById('list');
+  if (!vendors.length) {
+    list.innerHTML = '<div class="empty">No pending Saudi vendor approvals right now.</div>';
+    return;
+  }
+  list.innerHTML = vendors.map(v => `
+    <div class="vendor-row ${selected === v.approvableId ? 'active' : ''}" data-id="${v.approvableId}">
+      <div class="name">${v.vendorName}</div>
+      <div class="meta">${v.entityType} · submitted ${new Date(v.submittedAt).toLocaleDateString()}</div>
+    </div>
+  `).join('');
+  list.querySelectorAll('.vendor-row').forEach(row => {
+    row.addEventListener('click', () => selectVendor(row.dataset.id));
+  });
+}
+
+async function selectVendor(approvableId) {
+  selected = approvableId;
+  renderList();
+  const detail = document.getElementById('detail');
+  detail.innerHTML = '<div class="loading">Extracting documents and comparing fields…</div>';
+
+  const res = await fetch(`${SERVICE_URL}/PendingApprovals('${encodeURIComponent(approvableId)}')/ApprovalService.compareDocuments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}'
+  });
+  const result = await res.json();
+  renderDetail(result);
+}
+
+function renderDetail(result) {
+  const detail = document.getElementById('detail');
+  const badge = result.hasMismatch
+    ? '<span class="badge badge-warn">Mismatches found</span>'
+    : '<span class="badge badge-ok">All fields match</span>';
+
+  const rows = (result.fields || []).map(f => `
+    <tr>
+      <td>${f.label}</td>
+      <td>${f.questionnaireValue || '—'}</td>
+      <td>${f.extractedValue || '—'}</td>
+      <td class="${f.match ? 'match-yes' : 'match-no'}">${f.match ? 'Match' : 'Review'}</td>
+      <td>${f.confidence ? f.confidence + '%' : '—'}</td>
+    </tr>
+  `).join('');
+
+  detail.innerHTML = `
+    <h2 style="margin:0;font-weight:500;">${result.vendorName} ${badge}</h2>
+    <p style="color:#77766f;font-size:13px;">${result.attachmentCount} attachment(s) extracted</p>
+    <table>
+      <thead><tr><th>Field</th><th>Questionnaire</th><th>Extracted</th><th>Status</th><th>Confidence</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="actions">
+      <button class="btn-approve" onclick="decide('Approve')">Approve</button>
+      <button class="btn-deny" onclick="decide('Deny')">Deny</button>
+      <button class="btn-info" onclick="decide('DenyWithResubmit')">Request more info</button>
+    </div>
+  `;
+}
+
+async function decide(decision) {
+  const comment = prompt(`Comment for ${decision}:`);
+  if (!comment) return;
+
+  await fetch(`${SERVICE_URL}/PendingApprovals('${encodeURIComponent(selected)}')/ApprovalService.submitDecision`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ decision, comment })
+  });
+
+  vendors = vendors.filter(v => v.approvableId !== selected);
+  selected = null;
+  renderList();
+  document.getElementById('detail').innerHTML = '<div class="empty">Decision submitted. Select another vendor.</div>';
+}
+
+loadVendors();
+</script>
+</body>
+</html>

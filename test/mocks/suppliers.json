@@ -1,0 +1,20 @@
+[
+  {
+    "smVendorId": "S3001981",
+    "name": "Al Rashid Industrial Supplies LLC",
+    "country": "SA",
+    "questionnaireIds": ["Q-REG-SA-001"]
+  },
+  {
+    "smVendorId": "S3001982",
+    "name": "Najd Engineering & Contracting Co.",
+    "country": "SA",
+    "questionnaireIds": ["Q-QUAL-SA-014"]
+  },
+  {
+    "smVendorId": "S3001990",
+    "name": "Rheinland Werkzeugbau GmbH",
+    "country": "DE",
+    "questionnaireIds": ["Q-REG-DE-002"]
+  }
+]

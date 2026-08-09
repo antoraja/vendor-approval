@@ -1,0 +1,25 @@
+{
+  "Q-REG-SA-001": {
+    "fields": [
+      { "fieldKey": "companyName", "label": "Company name", "value": "Al Rashid Industrial Supplies LLC" },
+      { "fieldKey": "crNumber", "label": "Commercial registration number", "value": "1010456789" },
+      { "fieldKey": "crExpiryDate", "label": "CR expiry date", "value": "2027-03-15" },
+      { "fieldKey": "vatNumber", "label": "VAT registration number", "value": "300123456700003" },
+      { "fieldKey": "iban", "label": "IBAN", "value": "SA0380000000608010167519" }
+    ]
+  },
+  "Q-QUAL-SA-014": {
+    "fields": [
+      { "fieldKey": "companyName", "label": "Company name", "value": "Najd Engineering & Contracting Co." },
+      { "fieldKey": "crNumber", "label": "Commercial registration number", "value": "1010778820" },
+      { "fieldKey": "crExpiryDate", "label": "CR expiry date", "value": "2026-12-01" },
+      { "fieldKey": "isoCertNumber", "label": "ISO 9001 certificate number", "value": "SA-ISO-88213" }
+    ]
+  },
+  "Q-REG-DE-002": {
+    "fields": [
+      { "fieldKey": "companyName", "label": "Company name", "value": "Rheinland Werkzeugbau GmbH" },
+      { "fieldKey": "vatNumber", "label": "VAT registration number", "value": "DE812345678" }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "SR-88231": [
+    { "id": "ATT-CR-88231", "fileName": "commercial_registration.pdf", "contentType": "application/pdf" },
+    { "id": "ATT-VAT-88231", "fileName": "vat_certificate.pdf", "contentType": "application/pdf" },
+    { "id": "ATT-IBAN-88231", "fileName": "bank_iban_letter.pdf", "contentType": "application/pdf" }
+  ],
+  "SQ-77410": [
+    { "id": "ATT-CR-77410", "fileName": "commercial_registration.pdf", "contentType": "application/pdf" },
+    { "id": "ATT-ISO-77410", "fileName": "iso9001_certificate.pdf", "contentType": "application/pdf" }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "saudi-vendor-approval",
+  "version": "1.0.0",
+  "description": "CAP service that speeds up Saudi vendor SLP approval by combining the Ariba External Approval API, the Ariba Supplier Data API with Pagination, and a Document AI / OCR service to auto-validate questionnaire attachments before an approver decides.",
+  "repository": "<none>",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@sap/cds": "^8",
+    "@sap/xssec": "^4",
+    "axios": "^1.7.7",
+    "better-sqlite3": "^13.0.3",
+    "dotenv": "^16.4.5",
+    "express": "^4",
+    "form-data": "^4.0.0",
+    "sqlite3": "^6.0.1"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^8"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "build": "cds build --production",
+    "compile": "cds compile srv/approval-service.cds --to edmx"
+  },
+  "cds": {
+    "requires": {
+      "db": false,
+      "auth": {
+        "kind": "mocked"
+      },
+      "[production]": {
+        "auth": {
+          "kind": "xsuaa"
+        }
+      }
+    }
+  }
+}

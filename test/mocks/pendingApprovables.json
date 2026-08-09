@@ -1,0 +1,29 @@
+[
+  {
+    "id": "APR-SA-10245",
+    "entityType": "SupplierRegistration",
+    "entityId": "SR-88231",
+    "smVendorId": "S3001981",
+    "questionnaireId": "Q-REG-SA-001",
+    "submittedAt": "2026-08-04T09:12:00Z",
+    "status": "PendingApproval"
+  },
+  {
+    "id": "APR-SA-10251",
+    "entityType": "SupplierQualification",
+    "entityId": "SQ-77410",
+    "smVendorId": "S3001982",
+    "questionnaireId": "Q-QUAL-SA-014",
+    "submittedAt": "2026-08-05T14:47:00Z",
+    "status": "PendingApproval"
+  },
+  {
+    "id": "APR-DE-10260",
+    "entityType": "SupplierRegistration",
+    "entityId": "SR-88240",
+    "smVendorId": "S3001990",
+    "questionnaireId": "Q-REG-DE-002",
+    "submittedAt": "2026-08-06T08:03:00Z",
+    "status": "PendingApproval"
+  }
+]

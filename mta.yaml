@@ -1,0 +1,79 @@
+_schema-version: '3.3'
+ID: saudi-vendor-approval
+version: 1.0.0
+description: CAP service automating Saudi vendor SLP approval document review
+
+parameters:
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+
+modules:
+  - name: saudi-vendor-approval-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 512M
+    build-parameters:
+      builder: npm
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: saudi-vendor-approval-auth
+      - name: saudi-vendor-approval-destination
+      - name: saudi-vendor-approval-connectivity
+      # Uncomment once you add a real DOX or Google Doc AI service key,
+      # or wire it through the destination service instead:
+      # - name: saudi-vendor-approval-dox
+
+  - name: saudi-vendor-approval-app
+    type: html5
+    path: app
+    parameters:
+      disk-quota: 128M
+      memory: 128M
+    build-parameters:
+      build-result: .
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: ~{srv-url}
+          forwardAuthToken: true
+
+resources:
+  - name: saudi-vendor-approval-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: saudi-vendor-approval-${space}
+
+  - name: saudi-vendor-approval-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+
+  - name: saudi-vendor-approval-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
+
+  # - name: saudi-vendor-approval-dox
+  #   type: org.cloudfoundry.managed-service
+  #   parameters:
+  #     service: document-information-extraction
+  #     service-plan: trial
