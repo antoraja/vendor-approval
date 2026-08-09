@@ -62,10 +62,10 @@ one German one, where only the Saudi ones should appear in the list (the
 country filter at work). Select a vendor to run the questionnaire vs.
 Document AI comparison:
 
-- **Al Rashid Industrial Supplies LLC** — a mismatched CR expiry date
-- **Najd Engineering & Contracting Co.** — a mismatched ISO certificate number
-- **Tabuk Advanced Materials Co.** — everything matches cleanly
-- **Hijaz Logistics & Freight Est.** — multiple mismatches (CR number, IBAN)
+- **Sahara Falcon Trading Co.** — a mismatched CR expiry date
+- **Dahna Engineering Works Co.** — a mismatched ISO certificate number
+- **Midyan Precision Materials Co.** — everything matches cleanly
+- **Wadi Noor Logistics Est.** — multiple mismatches (CR number, IBAN)
 
 Approve, Deny, or Request more info from the detail panel; each requires a
 comment, same as the External Approval API does. Once submitted, the vendor
