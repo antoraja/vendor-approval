@@ -1,0 +1,9 @@
+/* Small visual tweaks on top of the sap_horizon theme defaults. */
+
+.sapFFCLColumnActive .sapMPage {
+  background-color: var(--sapBackgroundColor);
+}
+
+#comparisonTable .sapMObjectStatus {
+  font-weight: 600;
+}

@@ -1,0 +1,151 @@
+<mvc:View
+  controllerName="saudi.vendor.approval.controller.App"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.f"
+  xmlns:core="sap.ui.core"
+  displayBlock="true"
+  height="100%"
+>
+  <VBox height="100%" fitContainer="true">
+
+    <f:ShellBar
+      title="{i18n>appTitle}"
+      secondaryTitle="{i18n>appDescription}"
+      showNavButton="false"
+      showSearch="false"
+      showNotifications="false"
+      showProductSwitcher="false"
+      homeIcon="sap-icon://supplier"
+    />
+
+    <f:FlexibleColumnLayout
+      id="fcl"
+      layout="{view>/layout}"
+      backgroundDesign="Solid"
+      busy="{view>/busy}"
+    >
+
+      <f:beginColumnPages>
+        <Page title="{i18n>listTitle}" showNavButton="false">
+          <content>
+            <List
+              id="approvalsList"
+              items="{/PendingApprovals}"
+              mode="SingleSelectMaster"
+              selectionChange="onSelectApproval"
+              noDataText="{i18n>msgNoApprovals}"
+            >
+              <items>
+                <ObjectListItem
+                  title="{vendorName}"
+                >
+                  <attributes>
+                    <ObjectAttribute text="{entityType}" />
+                    <ObjectAttribute text="{path: 'submittedAt', formatter: '.formatter.formatDate'}" />
+                  </attributes>
+                  <firstStatus>
+                    <ObjectStatus text="{status}" state="Warning" />
+                  </firstStatus>
+                </ObjectListItem>
+              </items>
+            </List>
+          </content>
+        </Page>
+      </f:beginColumnPages>
+
+      <f:midColumnPages>
+        <Page
+          title="{= ${detail>/vendorName} ? ${detail>/vendorName} : ${i18n>detailTitlePlaceholder} }"
+          showNavButton="true"
+          navButtonPress="onCloseDetail"
+        >
+          <content>
+            <VBox
+              class="sapUiSmallMargin"
+              visible="{= !!${detail>/approvableId} }"
+            >
+              <MessageStrip
+                text="{= ${detail>/hasMismatch} ? ${i18n>msgMismatch} : ${i18n>msgAllMatch} }"
+                type="{path: 'detail>/hasMismatch', formatter: '.formatter.mismatchStripType'}"
+                showIcon="true"
+                class="sapUiSmallMarginBottom"
+              />
+              <Text
+                text="{= ${detail>/attachmentCount} + ' ' + ${i18n>attachmentCountSuffix} }"
+                class="sapUiSmallMarginBottom sapUiTinyMarginTop"
+              />
+
+              <Table
+                id="comparisonTable"
+                items="{detail>/fields}"
+                growing="true"
+                noDataText="{i18n>msgNoFields}"
+              >
+                <columns>
+                  <Column><Text text="{i18n>colField}" /></Column>
+                  <Column><Text text="{i18n>colQuestionnaire}" /></Column>
+                  <Column><Text text="{i18n>colExtracted}" /></Column>
+                  <Column hAlign="Center"><Text text="{i18n>colStatus}" /></Column>
+                  <Column hAlign="End"><Text text="{i18n>colConfidence}" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{detail>label}" />
+                      <Text text="{= ${detail>questionnaireValue} ? ${detail>questionnaireValue} : '—' }" />
+                      <Text text="{= ${detail>extractedValue} ? ${detail>extractedValue} : '—' }" />
+                      <ObjectStatus
+                        text="{path: 'detail>match', formatter: '.formatter.matchText'}"
+                        state="{path: 'detail>match', formatter: '.formatter.matchState'}"
+                        icon="{path: 'detail>match', formatter: '.formatter.matchIcon'}"
+                      />
+                      <ObjectNumber
+                        number="{detail>confidence}"
+                        unit="%"
+                        state="{path: 'detail>confidence', formatter: '.formatter.confidenceState'}"
+                      />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </VBox>
+
+            <MessageStrip
+              visible="{= !${detail>/approvableId} }"
+              text="{i18n>msgSelectVendor}"
+              type="Information"
+              showIcon="true"
+              class="sapUiMediumMargin"
+            />
+          </content>
+          <footer>
+            <Bar>
+              <contentRight>
+                <Button
+                  text="{i18n>btnRequestInfo}"
+                  type="Attention"
+                  press="onRequestInfo"
+                  enabled="{= !!${detail>/approvableId} }"
+                />
+                <Button
+                  text="{i18n>btnDeny}"
+                  type="Reject"
+                  press="onDeny"
+                  enabled="{= !!${detail>/approvableId} }"
+                />
+                <Button
+                  text="{i18n>btnApprove}"
+                  type="Accept"
+                  press="onApprove"
+                  enabled="{= !!${detail>/approvableId} }"
+                />
+              </contentRight>
+            </Bar>
+          </footer>
+        </Page>
+      </f:midColumnPages>
+
+    </f:FlexibleColumnLayout>
+  </VBox>
+</mvc:View>

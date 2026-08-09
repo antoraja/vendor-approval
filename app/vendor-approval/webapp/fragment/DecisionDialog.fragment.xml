@@ -1,0 +1,22 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+>
+  <Dialog
+    title="{= ${dialog>/decision} === 'Approve' ? ${i18n>dialogTitleApprove} : ( ${dialog>/decision} === 'Deny' ? ${i18n>dialogTitleDeny} : ${i18n>dialogTitleRequestInfo} ) }"
+    contentWidth="28rem"
+  >
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Label text="{i18n>dialogCommentLabel}" labelFor="decisionComment" required="true" />
+        <TextArea id="decisionComment" value="{dialog>/comment}" rows="4" width="100%" />
+      </VBox>
+    </content>
+    <beginButton>
+      <Button text="{i18n>dialogSubmit}" type="Emphasized" press="onDialogSubmit" />
+    </beginButton>
+    <endButton>
+      <Button text="{i18n>dialogCancel}" press="onDialogCancel" />
+    </endButton>
+  </Dialog>
+</core:FragmentDefinition>

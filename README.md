@@ -13,13 +13,18 @@ db/schema.cds                    Data model (PendingApprovals, ComparisonResult)
 srv/approval-service.cds         OData service definition + bound actions
 srv/approval-service.js          Handlers wiring everything together
 srv/external/
-  ariba-oauth-client.js          OAuth client-credentials + token caching
   ariba-approval-client.js       External Approval API (pendingApprovables, attachments, actions)
   ariba-supplier-client.js       Supplier Data API with Pagination (questionnaire fields)
   document-ai-client.js          Pluggable OCR: MOCK | SAP_DOX | GOOGLE_DOCAI
+  ariba-oauth-client.js          Deprecated stub — OAuth is now handled by the BTP
+                                  destination service; safe to delete
 srv/lib/field-comparator.js      Questionnaire-vs-extracted field diff logic
 test/mocks/                      Fixture data so the project runs with no credentials
-app/index.html                   Minimal test UI (list → compare → decide)
+                                  (5 pending approvals: 4 Saudi, 1 German control case)
+app/index.html                   Redirects to the Fiori app below (kept for old links)
+app/vendor-approval/             Freestyle SAPUI5/Fiori app — list of pending
+                                  approvals + questionnaire vs. Document AI
+                                  comparison table, with Approve/Deny/Request-info
 mta.yaml, xs-security.json       Cloud Foundry / BTP deployment descriptors
 ```
 
@@ -30,15 +35,28 @@ npm install
 npm run watch
 ```
 
-Then open `app/index.html` directly in a browser (or serve it with any
-static file server) while `cds watch` runs on `localhost:4004`. You'll see
-three pending approvals in the fixtures, two Saudi and one German — only the
-two Saudi ones should appear in the list, which is the country filter
-working. Click "Al Rashid Industrial Supplies LLC" and you'll see a
-deliberate mismatch on the CR expiry date, to show what the tool is meant to
-catch.
+`cds watch` runs the CAP service on `localhost:4004` and, thanks to the
+`cds-plugin-ui5` dev dependency, also serves the Fiori app straight from
+`app/vendor-approval/webapp` with no separate build step. Open:
 
-You can also drive it directly:
+```
+http://localhost:4004/vendor-approval/webapp/index.html
+```
+
+You'll see the pending approvals from the fixtures — four Saudi vendors and
+one German one, where only the Saudi ones should appear in the list (the
+country filter at work). Select a vendor to run the questionnaire vs.
+Document AI comparison:
+
+- **Al Rashid Industrial Supplies LLC** — a mismatched CR expiry date
+- **Najd Engineering & Contracting Co.** — a mismatched ISO certificate number
+- **Tabuk Advanced Materials Co.** — everything matches cleanly
+- **Hijaz Logistics & Freight Est.** — multiple mismatches (CR number, IBAN)
+
+Approve, Deny, or Request more info from the detail panel; each requires a
+comment, same as the External Approval API does.
+
+You can also drive the service directly:
 
 ```bash
 curl http://localhost:4004/approval/PendingApprovals
@@ -51,13 +69,30 @@ curl http://localhost:4004/approval/PendingApprovals
    **two separate application keys** — one for the External Approval API,
    one for the Supplier Data API with Pagination — even if they share an
    OAuth client.
-2. Copy `.env.example` to `.env` and fill in the base URLs, realm, API keys,
-   and OAuth client id/secret for both APIs.
-3. Set `MOCK_MODE=false`.
+2. In the BTP subaccount's Destinations app, create two destinations:
+   - **`ARIBA_APPROVAL_API`** — URL = your External Approval API base URL,
+     Authentication = `OAuth2ClientCredentials`, Token Service URL/Client
+     ID/Client Secret from your Ariba app registration, plus Additional
+     Properties `apiKey` and `realm`.
+   - **`ARIBA_SUPPLIER_API`** — same shape, pointed at the Supplier Data
+     API with Pagination and its own `apiKey`.
+   (Names are configurable via `ARIBA_APPROVAL_DESTINATION` /
+   `ARIBA_SUPPLIER_DESTINATION` in `.env` if you'd rather use different
+   ones.) Client secrets live only in the destination — never in `.env` or
+   `mta.yaml`.
+3. Set `MOCK_MODE=false`. `ariba-approval-client.js` and
+   `ariba-supplier-client.js` resolve the destination via
+   `@sap-cloud-sdk/connectivity` and call it with `executeHttpRequest` —
+   the SDK fetches and caches the OAuth token for you.
 4. Confirm the `country` field returned by `searchSupplier` matches what's
    in `ariba-supplier-client.js` (`rec.country || rec.address?.country`) —
    this varies by how your site's address fields are configured, so check a
    real response before trusting the filter.
+
+Note destinations only resolve when bound to a real BTP runtime (via the
+`saudi-vendor-approval-destination` service). There's no local destination
+lookup configured here, so local testing against real Ariba data isn't
+supported out of the box — `MOCK_MODE=true` remains the local dev path.
 
 ## Switching on real Document AI
 
@@ -85,12 +120,12 @@ cf deploy mta_archives/saudi-vendor-approval_1.0.0.mtar
 ```
 
 `mta.yaml` provisions XSUAA (two scopes: `Review` and `Decide`), Destination,
-and Connectivity service instances. Before going to production:
+and Connectivity service instances, and builds `app/vendor-approval` with
+`ui5 build` into the `html5` module. Before going to production:
 
-- Move the Ariba OAuth credentials into the Destination service (type
-  `OAuth2ClientCredentials`) instead of raw `.env` values, and update the
-  clients to fetch destinations via `@sap-cloud-sdk/connectivity` rather
-  than reading `process.env` directly.
+- Create the `ARIBA_APPROVAL_API` / `ARIBA_SUPPLIER_API` destinations in the
+  subaccount (see "Switching on real Ariba data" above) — the Destination
+  service instance alone doesn't create them.
 - Add a DOX (or your chosen Doc AI) service instance — commented out at the
   bottom of `mta.yaml` — and wire its service key in the same way.
 - Assign the `Approver` role (from `xs-security.json`) to whoever should be
@@ -106,11 +141,11 @@ and Connectivity service instances. Before going to production:
   know what to call. This only works for a single running instance. Scale
   to more than one instance and you need a shared cache (Redis, or re-derive
   the context from the approvableId format if Ariba's IDs encode it).
-- **Rate limits & token expiry**: Ariba OAuth tokens expire in ~24 minutes;
-  `ariba-oauth-client.js` handles refresh, but the External Approval API
-  also has its own rate limits — check current limits on the developer
-  portal before running this against a large backlog, and add retry/backoff
-  if you're processing many vendors in one pass.
+- **Rate limits**: OAuth token refresh is handled by the BTP destination
+  service now, but the External Approval API still has its own request
+  rate limits — check current limits on the developer portal before running
+  this against a large backlog, and add retry/backoff if you're processing
+  many vendors in one pass.
 - **No pagination yet**: `getPendingApprovables` and `searchSupplier` both
   support paging on large sites; this project reads a single page. Add
   offset/limit handling once your pending queue is bigger than one page.
@@ -119,3 +154,8 @@ and Connectivity service instances. Before going to production:
   Dates in different formats (15/03/2027 vs 2027-03-15) will currently show
   as a mismatch even when they're the same date — worth adding a date-aware
   comparator for date fields specifically.
+- **UI5 bootstrap from CDN**: `app/vendor-approval/webapp/index.html`
+  bootstraps SAPUI5 from `sdk.openui5.org` for simplicity. For a production
+  BTP deployment, either point at your subaccount's SAPUI5 resources or
+  build a self-contained bundle (`ui5 build --self-contained`) so the app
+  doesn't depend on an external CDN at runtime.

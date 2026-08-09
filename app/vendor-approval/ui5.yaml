@@ -1,0 +1,21 @@
+specVersion: "3.0"
+metadata:
+  name: vendor-approval-ui
+type: application
+framework:
+  name: OpenUI5
+  version: "1.120.13"
+  libraries:
+    - name: sap.m
+    - name: sap.f
+    - name: sap.ui.core
+    - name: sap.ui.layout
+    - name: themelib_sap_horizon
+server:
+  customMiddleware:
+    - name: ui5-tooling-transpile-middleware
+      afterMiddleware: compression
+builder:
+  customTasks:
+    - name: ui5-tooling-transpile-task
+      afterTask: replaceVersion

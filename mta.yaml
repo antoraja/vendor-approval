@@ -36,12 +36,16 @@ modules:
 
   - name: saudi-vendor-approval-app
     type: html5
-    path: app
+    path: app/vendor-approval
     parameters:
       disk-quota: 128M
       memory: 128M
     build-parameters:
-      build-result: .
+      builder: custom
+      commands:
+        - npm install
+        - npx ui5 build --clean-dest --dest dist
+      build-result: dist
     requires:
       - name: srv-api
         group: destinations
@@ -60,6 +64,15 @@ resources:
       config:
         xsappname: saudi-vendor-approval-${space}
 
+  # Provisions the Destination service instance the srv module binds to.
+  # This only creates the *instance* — the actual destinations are created
+  # separately (Destinations app in the subaccount, or BTP cockpit), named:
+  #   ARIBA_APPROVAL_API  — External Approval API, Authentication:
+  #                          OAuth2ClientCredentials, custom properties
+  #                          apiKey + realm
+  #   ARIBA_SUPPLIER_API  — Supplier Data API with Pagination, same shape
+  # Intentionally not defined here via init_data: client secrets don't
+  # belong in a file that gets committed to git. See README.md.
   - name: saudi-vendor-approval-destination
     type: org.cloudfoundry.managed-service
     parameters:

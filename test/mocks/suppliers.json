@@ -16,5 +16,17 @@
     "name": "Rheinland Werkzeugbau GmbH",
     "country": "DE",
     "questionnaireIds": ["Q-REG-DE-002"]
+  },
+  {
+    "smVendorId": "S3001995",
+    "name": "Tabuk Advanced Materials Co.",
+    "country": "SA",
+    "questionnaireIds": ["Q-REG-SA-003"]
+  },
+  {
+    "smVendorId": "S3001998",
+    "name": "Hijaz Logistics & Freight Est.",
+    "country": "SA",
+    "questionnaireIds": ["Q-QUAL-SA-015"]
   }
 ]

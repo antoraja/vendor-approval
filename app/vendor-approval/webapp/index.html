@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi Vendor Approval</title>
+
+  <script
+    id="sap-ui-bootstrap"
+    src="https://sdk.openui5.org/1.120.13/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-resourceroots='{"saudi.vendor.approval": "./"}'
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-async="true"
+    data-sap-ui-frame-options="trusted"
+    data-sap-ui-xx-wait-for-theme="init"
+  ></script>
+
+  <style>
+    html, body, #content { height: 100%; margin: 0; }
+  </style>
+</head>
+<body class="sapUiBody" id="content">
+  <script>
+    sap.ui.getCore().attachInit(function () {
+      sap.ui.require(["sap/ui/core/ComponentContainer"], function (ComponentContainer) {
+        new ComponentContainer({
+          name: "saudi.vendor.approval",
+          settings: { id: "vendorApproval" },
+          async: true,
+          height: "100%"
+        }).placeAt("content");
+      });
+    });
+  </script>
+</body>
+</html>

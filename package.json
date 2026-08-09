@@ -6,6 +6,8 @@
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
+    "@sap-cloud-sdk/connectivity": "^3",
+    "@sap-cloud-sdk/http-client": "^3",
     "@sap/cds": "^8",
     "@sap/xssec": "^4",
     "axios": "^1.7.7",
@@ -16,7 +18,8 @@
     "sqlite3": "^6.0.1"
   },
   "devDependencies": {
-    "@sap/cds-dk": "^8"
+    "@sap/cds-dk": "^8",
+    "cds-plugin-ui5": "^0.11"
   },
   "scripts": {
     "start": "cds-serve",

@@ -21,5 +21,21 @@
       { "fieldKey": "companyName", "label": "Company name", "value": "Rheinland Werkzeugbau GmbH" },
       { "fieldKey": "vatNumber", "label": "VAT registration number", "value": "DE812345678" }
     ]
+  },
+  "Q-REG-SA-003": {
+    "fields": [
+      { "fieldKey": "companyName", "label": "Company name", "value": "Tabuk Advanced Materials Co." },
+      { "fieldKey": "crNumber", "label": "Commercial registration number", "value": "1010512340" },
+      { "fieldKey": "crExpiryDate", "label": "CR expiry date", "value": "2027-01-20" },
+      { "fieldKey": "vatNumber", "label": "VAT registration number", "value": "300987654300003" }
+    ]
+  },
+  "Q-QUAL-SA-015": {
+    "fields": [
+      { "fieldKey": "companyName", "label": "Company name", "value": "Hijaz Logistics & Freight Est." },
+      { "fieldKey": "crNumber", "label": "Commercial registration number", "value": "1010660112" },
+      { "fieldKey": "isoCertNumber", "label": "ISO 9001 certificate number", "value": "SA-ISO-90441" },
+      { "fieldKey": "iban", "label": "IBAN", "value": "SA4420000001234567891234" }
+    ]
   }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "vendor-approval-ui",
+  "version": "1.0.0",
+  "description": "Freestyle SAPUI5/Fiori app for the Saudi vendor approval CAP service — pending approvals list + questionnaire vs. Document AI comparison.",
+  "private": true,
+  "scripts": {
+    "start": "ui5 serve --open index.html",
+    "build": "ui5 build --clean-dest --dest dist"
+  },
+  "devDependencies": {
+    "@ui5/cli": "^3",
+    "ui5-tooling-transpile": "^3"
+  }
+}

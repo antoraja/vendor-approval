@@ -17,5 +17,23 @@
   ],
   "ATT-ISO-77410": [
     { "fieldKey": "isoCertNumber", "label": "ISO 9001 certificate number", "value": "SA-ISO-88213X", "confidence": 88 }
+  ],
+  "ATT-CR-88255": [
+    { "fieldKey": "companyName", "label": "Company name", "value": "Tabuk Advanced Materials Co.", "confidence": 99 },
+    { "fieldKey": "crNumber", "label": "Commercial registration number", "value": "1010512340", "confidence": 98 },
+    { "fieldKey": "crExpiryDate", "label": "CR expiry date", "value": "2027-01-20", "confidence": 97 }
+  ],
+  "ATT-VAT-88255": [
+    { "fieldKey": "vatNumber", "label": "VAT registration number", "value": "300987654300003", "confidence": 99 }
+  ],
+  "ATT-CR-77433": [
+    { "fieldKey": "companyName", "label": "Company name", "value": "Hijaz Logistics & Freight Est.", "confidence": 95 },
+    { "fieldKey": "crNumber", "label": "Commercial registration number", "value": "1010660711", "confidence": 91 }
+  ],
+  "ATT-ISO-77433": [
+    { "fieldKey": "isoCertNumber", "label": "ISO 9001 certificate number", "value": "SA-ISO-90441", "confidence": 93 }
+  ],
+  "ATT-IBAN-77433": [
+    { "fieldKey": "iban", "label": "IBAN", "value": "SA4420000001234567891239", "confidence": 90 }
   ]
 }
